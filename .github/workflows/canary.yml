@@ -1,0 +1,54 @@
+name: canary
+# One complete testnet pact every six hours (Pactwright-Kit ROADMAP K-27): buy from the hosted demo seller,
+# check the delivery receipt, publish the delivered bytes here by their sha256, get a signed verdict from
+# the hosted verifier, return the 0.01 USDC to the buyer, and record the run on Studio's /status page.
+#
+# It runs in this repository because the verifier reads evidence only from here, and this workflow's own
+# token can commit to it. Four small JSON files a day; testnet money only.
+#
+# Secrets: CANARY_BUYER_SECRET (testnet account holding USDC), CANARY_SELLER_SECRET (the demo seller's
+# account, for the sweep back), STUDIO_URL and CRON_SECRET (the same values as Studio's cron).
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: canary
+  cancel-in-progress: false
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check configuration
+        env:
+          CANARY_BUYER_SECRET: ${{ secrets.CANARY_BUYER_SECRET }}
+        run: test -n "$CANARY_BUYER_SECRET" || { echo "::error::CANARY_BUYER_SECRET secret is not set"; exit 1; }
+
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: Pactwright/Pactwright-Kit
+          ref: main
+          persist-credentials: false
+      - uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2 # v4.0.0
+      - uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Run one pact
+        env:
+          CANARY_BUYER_SECRET: ${{ secrets.CANARY_BUYER_SECRET }}
+          CANARY_SELLER_SECRET: ${{ secrets.CANARY_SELLER_SECRET }}
+          GITHUB_TOKEN: ${{ github.token }}
+          EVIDENCE_REPO: ${{ github.repository }}
+          STUDIO_URL: ${{ secrets.STUDIO_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: node packages/cli/dist/index.js canary
