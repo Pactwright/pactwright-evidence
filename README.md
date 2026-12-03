@@ -70,3 +70,12 @@ Questions and bug reports about the verifier go to
 This repository has no `LICENSE` file: it holds testnet evidence data, not software. The code that
 writes and reads it is [Pactwright-Kit](https://github.com/Pactwright/Pactwright-Kit), under
 [Apache-2.0](https://github.com/Pactwright/Pactwright-Kit/blob/main/LICENSE).
+
+## The canary
+
+[`.github/workflows/canary.yml`](.github/workflows/canary.yml) runs one complete testnet pact every six
+hours with `pactwright canary` from Pactwright-Kit. It buys from the hosted demo seller, checks the delivery
+receipt, commits the delivered bytes here under their sha256, asks the hosted verifier for a verdict on them,
+and records the run on Studio's [`/status`](https://pactwright-studio.vercel.app/status) page. Files it
+adds are small JSON answers from the demo seller, with commit messages naming their pact.
+
