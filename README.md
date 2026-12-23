@@ -59,7 +59,7 @@ An evidence item uses the relative URI `<pact_id>/<sha256>`. Each folder is one 
 
 ## Community and maintainers
 
-- Discord: [discord.gg/4WFU6fwPe](https://discord.gg/4WFU6fwPe)
+- Discord: [discord.com/invite/CpgrrhPeC](https://discord.com/invite/CpgrrhPeC)
 - Telegram: [t.me/Pactwright](https://t.me/Pactwright)
 
 Questions and bug reports about the verifier go to
